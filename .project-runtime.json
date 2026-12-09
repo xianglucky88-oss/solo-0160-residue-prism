@@ -1,0 +1,52 @@
+{
+  "language": "Python 3.11.2",
+  "platform": "Linux",
+  "project_shape": "library",
+  "source_extensions": [
+    ".py"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q residueprism",
+  "workflow_checks": [
+    {
+      "workflow_id": "compile_model",
+      "command": "python3 -B -m residueprism compile_model"
+    },
+    {
+      "workflow_id": "compression",
+      "command": "python3 -B -m residueprism compression"
+    },
+    {
+      "workflow_id": "projection",
+      "command": "python3 -B -m residueprism projection"
+    },
+    {
+      "workflow_id": "structural_zero",
+      "command": "python3 -B -m residueprism structural_zero"
+    },
+    {
+      "workflow_id": "products",
+      "command": "python3 -B -m residueprism products"
+    },
+    {
+      "workflow_id": "identifiability",
+      "command": "python3 -B -m residueprism identifiability"
+    },
+    {
+      "workflow_id": "batch",
+      "command": "python3 -B -m residueprism batch"
+    },
+    {
+      "workflow_id": "limits",
+      "command": "python3 -B -m residueprism limits"
+    },
+    {
+      "workflow_id": "calibration",
+      "command": "python3 -B -m residueprism calibration"
+    },
+    {
+      "workflow_id": "derivative_check",
+      "command": "python3 -B -m residueprism derivative_check"
+    }
+  ]
+}

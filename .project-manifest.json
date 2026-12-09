@@ -1,0 +1,476 @@
+{
+  "name": "Residue Prism",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "__init__",
+      "responsibility": "Sparse Jacobian construction for nonlinear residual programs.",
+      "paths": [
+        "residueprism/__init__.py"
+      ]
+    },
+    {
+      "id": "__main__",
+      "responsibility": "Run the public examples bundled with the library.",
+      "paths": [
+        "residueprism/__main__.py"
+      ]
+    },
+    {
+      "id": "activity",
+      "responsibility": "Discover the primal closure for the selected residuals.",
+      "paths": [
+        "residueprism/activity.py"
+      ]
+    },
+    {
+      "id": "batch",
+      "responsibility": "Bound the accumulated output of reusing one plan across a batch.",
+      "paths": [
+        "residueprism/batch.py"
+      ]
+    },
+    {
+      "id": "budget",
+      "responsibility": "Logical work and output limits independent of Python object sizes.",
+      "paths": [
+        "residueprism/budget.py"
+      ]
+    },
+    {
+      "id": "certificate",
+      "responsibility": "Structural rank and a minimum vertex cover as matching evidence.",
+      "paths": [
+        "residueprism/certificate.py"
+      ]
+    },
+    {
+      "id": "cg",
+      "responsibility": "Bounded conjugate-gradient iteration on a positive-definite operator.",
+      "paths": [
+        "residueprism/cg.py"
+      ]
+    },
+    {
+      "id": "checking",
+      "responsibility": "Independent coordinate difference check including unstored entries.",
+      "paths": [
+        "residueprism/checking.py"
+      ]
+    },
+    {
+      "id": "coloring",
+      "responsibility": "Partition active columns into structurally orthogonal seed groups.",
+      "paths": [
+        "residueprism/coloring.py"
+      ]
+    },
+    {
+      "id": "compiled",
+      "responsibility": "Assign compact program slots for primal and tangent execution.",
+      "paths": [
+        "residueprism/compiled.py"
+      ]
+    },
+    {
+      "id": "csr",
+      "responsibility": "Immutable compressed-row storage with stable structural entries.",
+      "paths": [
+        "residueprism/csr.py"
+      ]
+    },
+    {
+      "id": "differentiate",
+      "responsibility": "Evaluate or linearize a point with one bound layout.",
+      "paths": [
+        "residueprism/differentiate.py"
+      ]
+    },
+    {
+      "id": "errors",
+      "responsibility": "Failure categories for callers of the numerical library.",
+      "paths": [
+        "residueprism/errors.py"
+      ]
+    },
+    {
+      "id": "example_models",
+      "responsibility": "Repeatable public examples of residual programs.",
+      "paths": [
+        "residueprism/example_models.py"
+      ]
+    },
+    {
+      "id": "examples",
+      "responsibility": "Small deterministic runs through the public library workflows.",
+      "paths": [
+        "residueprism/examples.py"
+      ]
+    },
+    {
+      "id": "fit_options",
+      "responsibility": "Validation of solve and descent parameters.",
+      "paths": [
+        "residueprism/fit_options.py"
+      ]
+    },
+    {
+      "id": "fit_result",
+      "responsibility": "Committed iterates and final diagnostics have separate identities.",
+      "paths": [
+        "residueprism/fit_result.py"
+      ]
+    },
+    {
+      "id": "graph",
+      "responsibility": "A graph declaration and its named residual outputs.",
+      "paths": [
+        "residueprism/graph.py"
+      ]
+    },
+    {
+      "id": "incidence",
+      "responsibility": "Build row incidence lists without a quadratic conflict graph.",
+      "paths": [
+        "residueprism/incidence.py"
+      ]
+    },
+    {
+      "id": "layout",
+      "responsibility": "External input, residual and derivative coordinate identity.",
+      "paths": [
+        "residueprism/layout.py"
+      ]
+    },
+    {
+      "id": "line_search",
+      "responsibility": "Try scheduled trial points and accept only sufficient decrease.",
+      "paths": [
+        "residueprism/line_search.py"
+      ]
+    },
+    {
+      "id": "matching",
+      "responsibility": "Maximum bipartite matching on the bound structural pattern.",
+      "paths": [
+        "residueprism/matching.py"
+      ]
+    },
+    {
+      "id": "matrix_ops",
+      "responsibility": "Sparse forward and transpose matrix products.",
+      "paths": [
+        "residueprism/matrix_ops.py"
+      ]
+    },
+    {
+      "id": "nodes",
+      "responsibility": "Immutable instructions for scalar residual graphs.",
+      "paths": [
+        "residueprism/nodes.py"
+      ]
+    },
+    {
+      "id": "normal",
+      "responsibility": "Matrix-free damped normal equations from the sparse Jacobian.",
+      "paths": [
+        "residueprism/normal.py"
+      ]
+    },
+    {
+      "id": "numbers",
+      "responsibility": "Common finite floating-point and reduction contracts.",
+      "paths": [
+        "residueprism/numbers.py"
+      ]
+    },
+    {
+      "id": "objective",
+      "responsibility": "Numerical objective in the declared residual coordinate space.",
+      "paths": [
+        "residueprism/objective.py"
+      ]
+    },
+    {
+      "id": "patterns",
+      "responsibility": "Conservative structural dependency propagation by bit masks.",
+      "paths": [
+        "residueprism/patterns.py"
+      ]
+    },
+    {
+      "id": "plan",
+      "responsibility": "Compile and bind immutable sparse differentiation plans.",
+      "paths": [
+        "residueprism/plan.py"
+      ]
+    },
+    {
+      "id": "primals",
+      "responsibility": "Evaluate one point using the compact residual program.",
+      "paths": [
+        "residueprism/primals.py"
+      ]
+    },
+    {
+      "id": "projection",
+      "responsibility": "Apply a derivative-space step without moving frozen inputs.",
+      "paths": [
+        "residueprism/projection.py"
+      ]
+    },
+    {
+      "id": "recover",
+      "responsibility": "Decode each directional response directly into CSR coordinates.",
+      "paths": [
+        "residueprism/recover.py"
+      ]
+    },
+    {
+      "id": "rules",
+      "responsibility": "Local scalar operation values and partial derivatives.",
+      "paths": [
+        "residueprism/rules.py"
+      ]
+    },
+    {
+      "id": "schedule",
+      "responsibility": "Bind each color to the structural slice it needs to propagate.",
+      "paths": [
+        "residueprism/schedule.py"
+      ]
+    },
+    {
+      "id": "selection",
+      "responsibility": "Resolve an ordered subset of named coordinates.",
+      "paths": [
+        "residueprism/selection.py"
+      ]
+    },
+    {
+      "id": "solver",
+      "responsibility": "Fit positive-weight residuals by safeguarded damped Gauss–Newton.",
+      "paths": [
+        "residueprism/solver.py"
+      ]
+    },
+    {
+      "id": "tangents",
+      "responsibility": "Propagate one grouped forward seed over scheduled slots.",
+      "paths": [
+        "residueprism/tangents.py"
+      ]
+    },
+    {
+      "id": "topology",
+      "responsibility": "Validate edges and produce a deterministic iterative topological order.",
+      "paths": [
+        "residueprism/topology.py"
+      ]
+    },
+    {
+      "id": "weights",
+      "responsibility": "Validate one strictly positive weight for each residual.",
+      "paths": [
+        "residueprism/weights.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "compile_model",
+      "name": "残差图编译",
+      "module_ids": [
+        "topology",
+        "layout",
+        "compiled",
+        "primals"
+      ],
+      "steps": [
+        "全图验证",
+        "裁剪并计算目标闭包"
+      ],
+      "success": "闭包只有四个节点且残差为零",
+      "failure": "命名环触发 ModelError",
+      "verification": "比较闭包大小及拒绝文案",
+      "entry": "python3 -B -m residueprism compile_model"
+    },
+    {
+      "id": "compression",
+      "name": "成链观测的压缩恢复",
+      "module_ids": [
+        "patterns",
+        "coloring",
+        "schedule",
+        "tangents",
+        "recover"
+      ],
+      "steps": [
+        "按依赖着色",
+        "恢复 CSR"
+      ],
+      "success": "257 列用两个方向恢复 512 项",
+      "failure": "恢复数值不符即终止工作流",
+      "verification": "逐项核对 tanh 解析偏导",
+      "entry": "python3 -B -m residueprism compression"
+    },
+    {
+      "id": "projection",
+      "name": "独立选择行列",
+      "module_ids": [
+        "selection",
+        "layout",
+        "plan",
+        "differentiate"
+      ],
+      "steps": [
+        "改变行列顺序",
+        "核对零列投影"
+      ],
+      "success": "指定次序生效且冻结矩阵有零项",
+      "failure": "无效坐标选择触发 ModelError",
+      "verification": "核对选中顺序与 CSR 数值",
+      "entry": "python3 -B -m residueprism projection"
+    },
+    {
+      "id": "structural_zero",
+      "name": "保留数值零的结构槽",
+      "module_ids": [
+        "patterns",
+        "batch",
+        "recover",
+        "csr"
+      ],
+      "steps": [
+        "固定图结构",
+        "计算两组不同坐标"
+      ],
+      "success": "位置相同且数值随点改变",
+      "failure": "非有限值触发 NumericalError",
+      "verification": "比较偏移以及抵消槽",
+      "entry": "python3 -B -m residueprism structural_zero"
+    },
+    {
+      "id": "products",
+      "name": "矩阵方向与伴随乘积",
+      "module_ids": [
+        "differentiate",
+        "csr",
+        "matrix_ops"
+      ],
+      "steps": [
+        "恢复矩阵",
+        "计算两种乘积"
+      ],
+      "success": "两个乘积与手算值一致",
+      "failure": "尺寸不匹配触发 ModelError",
+      "verification": "核对双线性配对",
+      "entry": "python3 -B -m residueprism products"
+    },
+    {
+      "id": "identifiability",
+      "name": "验证结构秩证书",
+      "module_ids": [
+        "incidence",
+        "matching",
+        "certificate"
+      ],
+      "steps": [
+        "寻找最大匹配",
+        "核对顶点覆盖"
+      ],
+      "success": "欠定图秩为一，满列秩图秩为二",
+      "failure": "匹配工作量超限触发 BudgetError",
+      "verification": "逐边核对覆盖和匹配基数",
+      "entry": "python3 -B -m residueprism identifiability"
+    },
+    {
+      "id": "batch",
+      "name": "保持批次坐标与顺序",
+      "module_ids": [
+        "budget",
+        "batch",
+        "differentiate",
+        "primals"
+      ],
+      "steps": [
+        "预检批次",
+        "依序线性化"
+      ],
+      "success": "重复点和输入顺序保留",
+      "failure": "异常样本带索引且超额整批失败",
+      "verification": "核对四个输出及两类拒绝",
+      "entry": "python3 -B -m residueprism batch"
+    },
+    {
+      "id": "limits",
+      "name": "可重复的逻辑限额",
+      "module_ids": [
+        "budget",
+        "plan",
+        "patterns",
+        "schedule"
+      ],
+      "steps": [
+        "计算计划工作量",
+        "卡边界编译"
+      ],
+      "success": "正好达到上限时可编译",
+      "failure": "低于所需额度触发 BudgetError",
+      "verification": "核对限额边界结果",
+      "entry": "python3 -B -m residueprism limits"
+    },
+    {
+      "id": "calibration",
+      "name": "拟合冻结坐标",
+      "module_ids": [
+        "solver",
+        "cg",
+        "normal",
+        "line_search",
+        "projection"
+      ],
+      "steps": [
+        "计算近似方向",
+        "缩步后提交"
+      ],
+      "success": "坐标收敛且冻结量保持",
+      "failure": "试步额度用尽后返回原点",
+      "verification": "核对解析解与首次缩步",
+      "entry": "python3 -B -m residueprism calibration"
+    },
+    {
+      "id": "derivative_check",
+      "name": "数值微分核对",
+      "module_ids": [
+        "checking",
+        "differentiate",
+        "recover",
+        "layout"
+      ],
+      "steps": [
+        "构造正负扰动",
+        "按完整矩阵核对"
+      ],
+      "success": "42 个网格项误差低于阈值",
+      "failure": "比较单元超额触发 BudgetError",
+      "verification": "比较坐标数、误差及限制",
+      "entry": "python3 -B -m residueprism derivative_check"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "拓扑验证与活跃闭包",
+      "独立行列绑定",
+      "保守依赖传播",
+      "列冲突着色",
+      "方向执行计划",
+      "CSR 恢复与伴随乘积",
+      "二分匹配与最小覆盖",
+      "批次预检",
+      "中心差分",
+      "阻尼正规算子与共轭梯度",
+      "回溯提交"
+    ]
+  }
+}
