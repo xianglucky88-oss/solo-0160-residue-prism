@@ -1,15 +1,50 @@
+# Python bytecode, caches, and packaging
 __pycache__/
 *.py[cod]
-.venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-/build/
-/dist/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
 *.egg-info/
+*.egg
+build/
+dist/
+
+# Native compiler and build-system output
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.pyd
+*.pdb
+*.dSYM/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.ninja_deps
+.ninja_log
+
+# Local environments and configuration
+.venv/
+.venv-*/
+venv/
+ENV/
 .env
 .env.*
 .envrc
+.envrc.local
 .direnv/
 !.env.example
 !.env.sample
@@ -17,4 +52,6 @@ __pycache__/
 !.env.*.example
 !.env.*.sample
 !.env.*.template
+
+# OS metadata
 .DS_Store
