@@ -47,6 +47,10 @@
     {
       "workflow_id": "derivative_check",
       "command": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "workflow_id": "release_calibration",
+      "command": "python3 -B -m residueprism release_calibration"
     }
   ]
 }

@@ -138,6 +138,22 @@ def derivative_check():
                                                                                max_cells=41))}
 
 
+def release_calibration():
+    """Distributed observation-version publication, uniqueness and 1e-9 cross-check."""
+    from .relay.acceptance import run_acceptance
+    summary = run_acceptance(verbose=False)
+    require(summary['ok'], 'relay acceptance drill failed')
+    require(summary['max_abs_error'] <= 1e-9, 'centralized WLS agreement bound')
+    return {
+        'checks_run': summary['checks_run'],
+        'sharding_variants': summary['variants_compared'],
+        'random_cases': summary['random_cases'],
+        'determinable_values_compared': summary['determinable_values_compared'],
+        'max_abs_error': summary['max_abs_error'],
+        'tolerance': summary['tolerance'],
+    }
+
+
 WORKFLOWS = {call.__name__: call for call in (compile_model, compression, projection, structural_zero,
                                             products, identifiability, batch, limits, calibration,
-                                            derivative_check)}
+                                            derivative_check, release_calibration)}

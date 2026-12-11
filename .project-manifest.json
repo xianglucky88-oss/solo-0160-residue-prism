@@ -456,6 +456,34 @@
       "failure": "比较单元超额触发 BudgetError",
       "verification": "比较坐标数、误差及限制",
       "entry": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "id": "release_calibration",
+      "name": "观测版本加权线性化校准发布",
+      "module_ids": [
+        "relay.model",
+        "relay.registry",
+        "relay.assembly",
+        "relay.linalg",
+        "relay.engine",
+        "relay.report",
+        "relay.coordinator",
+        "relay.acceptance",
+        "relay.cli"
+      ],
+      "steps": [
+        "登记公共参数别名与站偏置身份",
+        "接收分片并去重、缺片与同号同版冲突门禁",
+        "秩揭示加权 QR 求解并判定所有最优更新下的唯一性",
+        "生成不可变发布版与训练报告",
+        "按发布版回答留出批（数值/无唯一值/资料未齐）",
+        "撤销或更正一站后发布新版本，旧版仍可查询",
+        "与独立集中加权最小二乘对照并改变分片、切分与撤销顺序"
+      ],
+      "success": "101 项不变量通过，611 个可确定数值与集中 WLS 最大绝对误差约 1.2e-13（<=1e-9）",
+      "failure": "缺片或同号同版冲突时不发布；非唯一预测不返回数值",
+      "verification": "python3 -B -m residueprism release_calibration 或 python3 -B verify_relay.py",
+      "entry": "python3 -B -m residueprism release_calibration"
     }
   ],
   "complexity": {

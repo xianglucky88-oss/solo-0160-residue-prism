@@ -14,11 +14,12 @@ from .matrix_ops import matvec, rmatvec
 from .nodes import Node
 from .plan import Plan, compile_graph
 from .solver import fit
+from . import relay
 
 __all__ = [
     'BudgetError', 'CSR', 'DerivativeCheck', 'FitOptions', 'FitResult', 'FitStep',
     'Limits', 'Linearization', 'ModelError', 'Node', 'NumericalError', 'Plan',
     'PrismError', 'ResidualGraph', 'StructureCertificate', 'certify_structure',
     'check_derivatives', 'compile_graph', 'fit', 'linearize', 'linearize_batch',
-    'matvec', 'residuals', 'rmatvec',
+    'matvec', 'relay', 'residuals', 'rmatvec',
 ]
