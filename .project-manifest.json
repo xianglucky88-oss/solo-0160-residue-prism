@@ -164,6 +164,41 @@
       ]
     },
     {
+      "id": "monitor",
+      "responsibility": "On-demand per-segment queries with independent quota and atomic versions.",
+      "paths": [
+        "residueprism/monitor.py"
+      ]
+    },
+    {
+      "id": "publication",
+      "responsibility": "Atomic visible result versions and an ordered change journal.",
+      "paths": [
+        "residueprism/publication.py"
+      ]
+    },
+    {
+      "id": "registry",
+      "responsibility": "Registered samples, segments, parameters, readings and fill slots.",
+      "paths": [
+        "residueprism/registry.py"
+      ]
+    },
+    {
+      "id": "segments",
+      "responsibility": "Per-segment residual and logically-coordinated sparse derivatives.",
+      "paths": [
+        "residueprism/segments.py"
+      ]
+    },
+    {
+      "id": "subscription",
+      "responsibility": "Independent alarm consumption progress and idempotent deliveries.",
+      "paths": [
+        "residueprism/subscription.py"
+      ]
+    },
+    {
       "id": "nodes",
       "responsibility": "Immutable instructions for scalar residual graphs.",
       "paths": [
@@ -456,6 +491,25 @@
       "failure": "比较单元超额触发 BudgetError",
       "verification": "比较坐标数、误差及限制",
       "entry": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "id": "monitoring",
+      "name": "在线测段按需监测与告警",
+      "module_ids": [
+        "registry",
+        "segments",
+        "publication",
+        "subscription",
+        "monitor"
+      ],
+      "steps": [
+        "登记样本测段参数并按需查询",
+        "原子发布更正并由独立告警进度续读"
+      ],
+      "success": "迟到旁路读数不阻塞可算测段，更正同版本切换且残差导数对齐参考",
+      "failure": "越界登记、填充位读数或超额查询触发 ModelError 或 over_quota",
+      "verification": "核对缺读数/超额/可用状态、结构零、可见版本与告警交付去重",
+      "entry": "python3 -B -m residueprism monitoring"
     }
   ],
   "complexity": {
@@ -470,7 +524,9 @@
       "批次预检",
       "中心差分",
       "阻尼正规算子与共轭梯度",
-      "回溯提交"
+      "回溯提交",
+      "测段闭包与按需额度",
+      "原子版本与告警变更日志"
     ]
   }
 }

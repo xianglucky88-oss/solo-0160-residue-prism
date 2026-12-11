@@ -18,7 +18,27 @@ docker build -t residue-prism .
 docker run --rm --network none residue-prism
 ```
 
-将 `all` 换成 `compression`、`identifiability` 或 `calibration` 等名称可单独运行工作流。各命令在 `.project-runtime.json` 中登记。
+将 `all` 换成 `compression`、`identifiability`、`calibration` 或 `monitoring` 等名称可单独运行工作流。各命令在 `.project-runtime.json` 中登记。
+
+## 在线按需监测
+
+`Monitor` 在已登记的样本、测段和参数范围内按需查询，旁路读数迟到时只阻塞依赖它的测段，已可算的测段立即发布。每个测段按批单元口径核对独立额度，返回 `available`、`missing_readings` 或 `over_quota` 状态，以及残差和带逻辑坐标的稀疏导数（结构零槽保留）。更正通过原子版本发布，共用读数的测段同版本切换；告警订阅持有独立消费进度，按发布顺序续读并凭交付身份去重。
+
+```python
+from residueprism import Monitor, compile_graph
+from residueprism.example_models import telemetry
+
+plan = compile_graph(telemetry(), variables=('gain', 'bias'))
+monitor = Monitor(plan, {'A': ('level_a',), 'B': ('level_b',)},
+                  parameter_inputs=('gain', 'bias'))
+monitor.register_sample('s1')
+monitor.set_parameters((3.0, 5.0))
+monitor.submit_reading('s1', 'shared', 2.0)
+monitor.submit_reading('s1', 'a0', 1.0)
+for report in monitor.query('s1'):       # b0 迟到：A 可用，B 缺读数
+    print(report.segment, report.status, report.missing_readings)
+```
+
 
 ## 从残差到拟合
 
