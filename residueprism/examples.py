@@ -7,6 +7,7 @@ from . import (BudgetError, FitOptions, Limits, ModelError, Node, NumericalError
                ResidualGraph, certify_structure, check_derivatives, compile_graph,
                fit, linearize, linearize_batch, matvec, residuals, rmatvec)
 from .example_models import bridge, cancellation, chain
+from .oracle import fit_exact
 
 
 def require(condition, description):
@@ -138,6 +139,61 @@ def derivative_check():
                                                                                max_cells=41))}
 
 
+def unit_calibration():
+    """Two stations, one device: reporting channels in different units must agree."""
+    def station(small, big, bias_unit, bias):
+        return ResidualGraph((
+            Node('x', 'input'), Node('y', 'input'),
+            Node('first', 'affine', ('x',), scale=small, offset=-2 * small),
+            Node('squared', 'square', ('x',)),
+            Node('sum', 'add', ('squared', 'y')),
+            Node('second', 'affine', ('sum',), scale=small, offset=-4 * small),
+            Node('large', 'affine', ('y',), scale=big, offset=-5 * big),
+            Node('offset', 'constant', offset=bias * bias_unit),
+        ), ('first', 'second', 'large', 'offset'))
+
+    def solve(units, bias_unit, bias, options=FitOptions(max_steps=6)):
+        small, big = units
+        plan = compile_graph(station(small, big, bias_unit, bias), variables=('x', 'y'))
+        return fit(plan, (1.5, 1.0),
+                   weights=(1 / (small * small), 1 / (small * small),
+                            1 / (big * big), 1 / (bias_unit * bias_unit)),
+                   options=options)
+
+    def signature(result):
+        return (result.status, tuple(step.step_fraction for step in result.steps),
+                tuple(step.trials for step in result.steps))
+
+    canonical = solve((1.0, 1.0), 1.0, 0.0)
+    # The two channels may differ by 2**900; every unit choice is the same job.
+    span = solve((2.0 ** -450, 2.0 ** 450), 1.0, 0.0)
+    mirrored = solve((2.0 ** 450, 2.0 ** -450), 1.0, 0.0)
+    require(signature(canonical) == signature(span) == signature(mirrored),
+            'unit-independent decisions')
+    require(all(abs(a - b) <= 1e-10 * max(1.0, abs(a))
+                for a, b in zip(canonical.point, span.point, strict=True)), 'unit-independent point')
+    # An always-present invariant channel may dwarf the rest without hiding their decrease.
+    offset = solve((2.0 ** -450, 2.0 ** 450), 2.0 ** 400, 1e140)
+    require(signature(offset) == signature(span), 'invariant offset accepted steps')
+    require(offset.objective_status in ('representable', 'overflow'), 'committed loss status')
+    # The exact rational oracle must agree step for step with the decimal path.
+    plan = compile_graph(station(2.0 ** -450, 2.0 ** 450, 1.0, 0.0), variables=('x', 'y'))
+    exact = fit_exact(plan, (1.5, 1.0),
+                      weights=(2.0 ** 900, 2.0 ** 900, 2.0 ** -900, 1.0),
+                      options=FitOptions(max_steps=6))
+    measured = solve((2.0 ** -450, 2.0 ** 450), 1.0, 0.0)
+    require((measured.status, measured.point) == (exact.status, exact.point), 'exact reference point')
+    require(tuple(step.step_fraction for step in measured.steps)
+            == tuple(step.step_fraction for step in exact.steps), 'exact reference fractions')
+    # Dropping the matching weight is a real configuration change: the same
+    # reading then carries a different loss and the committed path reflects it.
+    unbalanced = fit(compile_graph(station(2.0 ** 400, 1.0, 1.0, 0.0), variables=('x', 'y')),
+                     (1.5, 1.0), weights=(1.0, 1.0, 1.0, 1.0), options=FitOptions(max_steps=6))
+    require(unbalanced.status != canonical.status, 'configuration difference is reported')
+    return {'canonical': canonical.status, 'offset_status': offset.objective_status,
+            'unbalanced_status': unbalanced.status, 'steps': signature(span)[1]}
+
+
 WORKFLOWS = {call.__name__: call for call in (compile_model, compression, projection, structural_zero,
                                             products, identifiability, batch, limits, calibration,
-                                            derivative_check)}
+                                            unit_calibration, derivative_check)}

@@ -45,6 +45,10 @@
       "command": "python3 -B -m residueprism calibration"
     },
     {
+      "workflow_id": "unit_calibration",
+      "command": "python3 -B -m residueprism unit_calibration"
+    },
+    {
       "workflow_id": "derivative_check",
       "command": "python3 -B -m residueprism derivative_check"
     }

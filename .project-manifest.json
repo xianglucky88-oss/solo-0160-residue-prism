@@ -220,6 +220,20 @@
       ]
     },
     {
+      "id": "precision",
+      "responsibility": "Exact-value aggregates for weighted fitting decisions.",
+      "paths": [
+        "residueprism/precision.py"
+      ]
+    },
+    {
+      "id": "oracle",
+      "responsibility": "Exact rational reproduction of the fitting contract for cross-checks.",
+      "paths": [
+        "residueprism/oracle.py"
+      ]
+    },
+    {
       "id": "recover",
       "responsibility": "Decode each directional response directly into CSR coordinates.",
       "paths": [
@@ -438,6 +452,26 @@
       "failure": "试步额度用尽后返回原点",
       "verification": "核对解析解与首次缩步",
       "entry": "python3 -B -m residueprism calibration"
+    },
+    {
+      "id": "unit_calibration",
+      "name": "跨站量纲一致拟合",
+      "module_ids": [
+        "solver",
+        "precision",
+        "oracle",
+        "line_search",
+        "projection",
+        "fit_result"
+      ],
+      "steps": [
+        "按本站量纲报送读数",
+        "精确数值决定试步与停止"
+      ],
+      "success": "同契约实例走同一轨迹，恒在大偏差不掩盖其余通道",
+      "failure": "真实配置差异仍改变结果",
+      "verification": "逐步核对试步分数、停止原因与参数",
+      "entry": "python3 -B -m residueprism unit_calibration"
     },
     {
       "id": "derivative_check",
