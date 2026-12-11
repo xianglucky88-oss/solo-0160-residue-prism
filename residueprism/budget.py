@@ -14,6 +14,7 @@ class Limits:
     max_matching_edges: int = 2_000_000
     max_updates: int = 800_000
     max_batch_cells: int = 250_000
+    max_step_cells: int = 250_000
 
     def __post_init__(self):
         for field in fields(self):

@@ -108,6 +108,13 @@
       ]
     },
     {
+      "id": "exact",
+      "responsibility": "Exact rational polynomial interval bounds with touching accepted.",
+      "paths": [
+        "residueprism/exact.py"
+      ]
+    },
+    {
       "id": "fit_options",
       "responsibility": "Validation of solve and descent parameters.",
       "paths": [
@@ -252,6 +259,13 @@
       "responsibility": "Fit positive-weight residuals by safeguarded damped Gauss–Newton.",
       "paths": [
         "residueprism/solver.py"
+      ]
+    },
+    {
+      "id": "stepping",
+      "responsibility": "Priority-ordered trial steps with exact loss, safety verdicts and exactly-once confirmation.",
+      "paths": [
+        "residueprism/stepping.py"
       ]
     },
     {
@@ -456,6 +470,39 @@
       "failure": "比较单元超额触发 BudgetError",
       "verification": "比较坐标数、误差及限制",
       "entry": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "id": "step_acceptance",
+      "name": "按优先级认证试步",
+      "module_ids": [
+        "stepping",
+        "exact",
+        "budget"
+      ],
+      "steps": [
+        "逐候选整批终点损失比较",
+        "闭区间安全通道认证",
+        "分片合并与确认幂等"
+      ],
+      "success": "较高优先级候选途中越界被拒，触线候选确认且重发不重复应用",
+      "failure": "证据缺项或与他批不符触发 ModelError",
+      "verification": "比较分片重排、集中决定、确认身份及应用次数",
+      "entry": "python3 -B -m residueprism step_acceptance"
+    },
+    {
+      "id": "interval_bound",
+      "name": "有理区间精确触线判定",
+      "module_ids": [
+        "exact"
+      ],
+      "steps": [
+        "构造内部极值多项式",
+        "以有理系数判定上下界"
+      ],
+      "success": "触线合格且略超上限不合格",
+      "failure": "非有理或非有限系数触发 ModelError",
+      "verification": "核对触边界值与拒绝界限",
+      "entry": "python3 -B -m residueprism interval_bound"
     }
   ],
   "complexity": {
@@ -470,7 +517,9 @@
       "批次预检",
       "中心差分",
       "阻尼正规算子与共轭梯度",
-      "回溯提交"
+      "回溯提交",
+      "有理多项式的 Sturm 根计数与闭区间触线判定",
+      "分片证据合并与作业级恰好一次确认"
     ]
   }
 }

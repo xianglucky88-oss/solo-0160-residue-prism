@@ -47,6 +47,14 @@
     {
       "workflow_id": "derivative_check",
       "command": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "workflow_id": "step_acceptance",
+      "command": "python3 -B -m residueprism step_acceptance"
+    },
+    {
+      "workflow_id": "interval_bound",
+      "command": "python3 -B -m residueprism interval_bound"
     }
   ]
 }

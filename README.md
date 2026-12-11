@@ -42,3 +42,23 @@ print(fit(plan, start).point)                  # 约为 (2.0, 3.0)
 ```
 
 输入点按图中 `input` 的声明顺序提供。`rows` 和 `variables` 各自决定矩阵的行、列顺序。同一计划可用于多个点。完整的坐标、预算和数值契约见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+
+## 按优先级认证试步
+
+校准方向固定后，运行方会给出按优先级排列的候选步幅，并逐候选回报整批终点损失与全程安全。沿方向每个残差是步幅的至多四次多项式；以下片段直接判定候选是否合格，并演示确认只能应用一次：
+
+```python
+from fractions import Fraction
+from residueprism import CandidateStep, GuardChannel, Observation, Polynomial, StepGuard
+
+guard = StepGuard(
+    (Observation('fit', 'fit', Polynomial((Fraction(2), Fraction(-1, 2)))),
+     Observation('guard', 'safe', Polynomial((0, 0, Fraction(1, 4))))),
+    (GuardChannel('safe', Fraction(1, 16)),),
+    (CandidateStep('full', Fraction(1), 0), CandidateStep('half', Fraction(1, 2), 1)),
+)
+decision = guard.decide({v.identity: v for v in guard.verdicts()})
+print(decision.identity)  # 'half'：full 的区间内部越界
+```
+
+`StepGuard.partial`/`merge` 用于按观测分片并合并证据，`StepSession` 负责换端接续与恰好一次确认。运行 `python3 -B -m residueprism step_acceptance` 可查看端到端结果。

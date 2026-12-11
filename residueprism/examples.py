@@ -1,12 +1,16 @@
 """Small deterministic runs through the public library workflows."""
 
 from dataclasses import replace
+from fractions import Fraction
+from itertools import combinations
 from math import isclose, tanh
 
 from . import (BudgetError, FitOptions, Limits, ModelError, Node, NumericalError,
                ResidualGraph, certify_structure, check_derivatives, compile_graph,
                fit, linearize, linearize_batch, matvec, residuals, rmatvec)
 from .example_models import bridge, cancellation, chain
+from .exact import Polynomial, within_limit
+from .stepping import (CandidateStep, GuardChannel, Observation, StepGuard, StepSession)
 
 
 def require(condition, description):
@@ -138,6 +142,100 @@ def derivative_check():
                                                                                max_cells=41))}
 
 
+def step_acceptance():
+    """Certify priority-ordered trial steps on a fixed direction."""
+    observations = (
+        # Fitting residuals tighten toward zero as the step grows.
+        Observation('r_fit_a', 'fit', Polynomial((Fraction(2), Fraction(-1, 2))), 2),
+        Observation('r_fit_b', 'fit', Polynomial((Fraction(-1), Fraction(1, 2))), 1),
+        # A safety channel whose residual is t^2 / 4: it touches 1/16 at t=1/2.
+        Observation('r_guard', 'safe', Polynomial((Fraction(0), Fraction(0), Fraction(1, 4)))),
+    )
+    channels = (GuardChannel('safe', Fraction(1, 16)),)
+    candidates = (CandidateStep('full', Fraction(1), 0),
+                  CandidateStep('half', Fraction(1, 2), 1))
+    guard = StepGuard(observations, channels, candidates)
+    verdicts = {verdict.identity: verdict for verdict in guard.verdicts()}
+    decision = guard.decide(verdicts)
+    require(decision.identity == 'half' and decision.verdict.touched == ('safe',),
+            'interior touch accepted at the higher-priority failure')
+    require(not verdicts['full'].safe and verdicts['full'].violations == (('r_guard', 'safe'),),
+            'interior guard violation rejected')
+    require(verdicts['full'].baseline == verdicts['half'].baseline == Fraction(9, 2),
+            'shared baseline')
+
+    # Two shards delivered in the opposite order reproduce the centralized verdict.
+    first = guard.partial('half', ['r_guard', 'r_fit_a'])
+    second = guard.partial('half', ['r_fit_b'])
+    require(guard.merge('half', (second, first)) == verdicts['half'], 'shard invariance')
+
+    # A higher-priority candidate without evidence keeps the decision pending.
+    require(guard.decide({'half': verdicts['half']}).status == 'pending', 'pending priority')
+
+    guard_step = StepGuard(
+        (Observation('r_const', 'fit', Polynomial((Fraction(3),))),), (),
+        (CandidateStep('flat', Fraction(1), 0),))
+    require(guard_step.decide({'flat': guard_step.verdict('flat')}).status == 'retained',
+            'strict decrease required')
+
+    session = StepSession('calibration')
+    session.open_round('round-1', (Fraction(0), Fraction(0)), (Fraction(1), Fraction(1)),
+                       guard, coordinates=('x', 'y'))
+    # The higher-priority candidate fails safety; its full evidence is banked.
+    require(session.record('full', guard.partial(
+        'full', ['r_fit_b', 'r_guard'])) == 'pending', 'first shard')
+    require(session.record('full', guard.partial('full', ['r_fit_a'])) == 'pending',
+            'higher priority needs the lower candidate to settle')
+    require(session.record('half', guard.partial('half', ['r_fit_a']),
+                           round_id='round-0') == 'stale', 'stale round')
+    require(session.record('half', guard.partial('half', ['r_fit_a'])) == 'pending',
+            'second shard')
+    require(session.record('half', guard.partial('half', ['r_guard'])) == 'pending',
+            'half still needs fit evidence')
+    require(session.record('half', guard.partial('half', ['r_fit_b'])) == 'confirmed',
+            'confirmation')
+    issued = session.confirmation
+    require(session.apply(issued) and session.point == (Fraction(1, 2), Fraction(1, 2)),
+            'applied once')
+    require(not session.apply(issued), 'replay ignored')
+    resumed = StepSession.resume(session.snapshot())
+    require(not resumed.apply(issued) and resumed.point == session.point, 'resumed replay')
+    # A later round cannot be moved by the previous round's confirmation.
+    session.open_round('round-2', session.point, (Fraction(1), Fraction(0)), guard,
+                       coordinates=('x', 'y'))
+    require(not session.apply(issued) and session.point == (Fraction(1, 2), Fraction(1, 2)),
+            'superseded confirmation')
+
+    # A safety channel can share the fitting batch: ending inside the limit is
+    # not enough when the interior of the interval leaves it.
+    dip = StepGuard(
+        (Observation('r_fit', 'fit', Polynomial((Fraction(2), Fraction(-1, 2)))),
+         Observation('r_guard', 'safe', Polynomial((0, Fraction(-1, 25), Fraction(1, 25))))),
+        (GuardChannel('safe', Fraction(99, 10000)),),
+        (CandidateStep('full', Fraction(1), 0),))
+    require(dip.decide({'full': dip.verdict('full')}).status == 'retained',
+            'interior-only guard violation')
+    return {
+        'decision': decision.identity,
+        'full_safe': verdicts['full'].safe,
+        'half_endpoint_loss': str(verdicts['half'].endpoint),
+        'touched': verdicts['half'].touched,
+        'replay_applied': session.apply(issued),
+        'resumed_applied': resumed.apply(issued),
+        'dip_retained': dip.decide({'full': dip.verdict('full')}).status,
+    }
+
+
+def interval_bound():
+    """Exact rational interval bound with touching accepted."""
+    inside = Polynomial((Fraction(0), Fraction(-1, 25), Fraction(1, 25)))
+    require(within_limit(inside, Fraction(1, 100), 0, 1), 'interior touch accepted')
+    require(not within_limit(inside, Fraction(1, 1000), 0, 1), 'interior excess rejected')
+    require(within_limit(Polynomial((0, 0, 1)), 1, -1, 1), 'endpoint touch accepted')
+    return {'touch_limit': str(Fraction(1, 100)),
+            'excess_limit_rejected': str(Fraction(1, 1000))}
+
+
 WORKFLOWS = {call.__name__: call for call in (compile_model, compression, projection, structural_zero,
                                             products, identifiability, batch, limits, calibration,
-                                            derivative_check)}
+                                            derivative_check, step_acceptance, interval_bound)}
