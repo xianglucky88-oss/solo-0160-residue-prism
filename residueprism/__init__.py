@@ -13,6 +13,18 @@ from .graph import ResidualGraph
 from .matrix_ops import matvec, rmatvec
 from .nodes import Node
 from .plan import Plan, compile_graph
+from .review import (
+    DEGENERATE,
+    NEGATIVE_CURVATURE,
+    NON_STATIONARY,
+    POSITIVE_DEFINITE,
+    ReviewService,
+    classify_release,
+    review_duty,
+    run_heldout_station,
+    run_job,
+    run_job_safe,
+)
 from .solver import fit
 
 __all__ = [
@@ -21,4 +33,8 @@ __all__ = [
     'PrismError', 'ResidualGraph', 'StructureCertificate', 'certify_structure',
     'check_derivatives', 'compile_graph', 'fit', 'linearize', 'linearize_batch',
     'matvec', 'residuals', 'rmatvec',
+    # calibration revision review
+    'review_duty', 'classify_release', 'run_heldout_station', 'run_job',
+    'run_job_safe', 'ReviewService', 'NON_STATIONARY', 'NEGATIVE_CURVATURE',
+    'DEGENERATE', 'POSITIVE_DEFINITE',
 ]

@@ -274,6 +274,97 @@
       "paths": [
         "residueprism/weights.py"
       ]
+    },
+    {
+      "id": "review",
+      "responsibility": "Calibration revision review public facade: verdict, parameter response and station prediction.",
+      "paths": [
+        "residueprism/review.py"
+      ]
+    },
+    {
+      "id": "review_errors",
+      "responsibility": "Stable review outcome codes, four verdict tokens and typed failure categories.",
+      "paths": [
+        "residueprism/review_errors.py"
+      ]
+    },
+    {
+      "id": "review_math",
+      "responsibility": "Second-order forward jet, dense symmetric eigensolver, PD solve, four-way curvature classification and first-order response.",
+      "paths": [
+        "residueprism/review_math.py"
+      ]
+    },
+    {
+      "id": "review_protocol",
+      "responsibility": "Versioned release bundles, revision shards, held-out batches, JSON contract, fingerprints and immutable release archive.",
+      "paths": [
+        "residueprism/review_protocol.py"
+      ]
+    },
+    {
+      "id": "review_service",
+      "responsibility": "Duty review, privacy-respecting held-out station prediction and one-shot job orchestration.",
+      "paths": [
+        "residueprism/review_service.py"
+      ]
+    },
+    {
+      "id": "review_cli",
+      "responsibility": "File/JSON command line for demo, run, duty and station review workflows.",
+      "paths": [
+        "residueprism/review_cli.py"
+      ]
+    },
+    {
+      "id": "review_demo",
+      "responsibility": "Deterministic end-to-end scenarios with built-in numeric assertions.",
+      "paths": [
+        "residueprism/review_demo.py"
+      ]
+    },
+    {
+      "id": "duty",
+      "responsibility": "Duty-terminal named facade over the review service.",
+      "paths": [
+        "residueprism/duty.py"
+      ]
+    },
+    {
+      "id": "station",
+      "responsibility": "Held-out-station named facade for local predictions.",
+      "paths": [
+        "residueprism/station.py"
+      ]
+    },
+    {
+      "id": "holdout",
+      "responsibility": "English alias facade for the held-out station API.",
+      "paths": [
+        "residueprism/holdout.py"
+      ]
+    },
+    {
+      "id": "revision",
+      "responsibility": "Revision shard records and canonical cross-shard aggregation.",
+      "paths": [
+        "residueprism/revision.py"
+      ]
+    },
+    {
+      "id": "calibration_review",
+      "responsibility": "Calibration review alias module re-exporting the public API.",
+      "paths": [
+        "residueprism/calibration_review.py"
+      ]
+    },
+    {
+      "id": "revision_review",
+      "responsibility": "Revision aggregation plus duty review facade.",
+      "paths": [
+        "residueprism/revision_review.py"
+      ]
     }
   ],
   "workflows": [
@@ -456,6 +547,28 @@
       "failure": "比较单元超额触发 BudgetError",
       "verification": "比较坐标数、误差及限制",
       "entry": "python3 -B -m residueprism derivative_check"
+    },
+    {
+      "id": "review",
+      "name": "校准修订复核",
+      "module_ids": [
+        "review",
+        "review_service",
+        "review_math",
+        "review_protocol",
+        "review_demo",
+        "review_cli"
+      ],
+      "steps": [
+        "以同版发布资料计算完整加权目标 Hessian 并四分类发布点",
+        "仅正定驻点且修订齐备时交付参数一阶响应",
+        "留出站凭发布模型与复核结果交付逐样本预测和预测响应",
+        "校验划片、划批、填充与样本顺序不变量及版本留存"
+      ],
+      "success": "内置 42 项断言与 tools/verify_review.py 的 696 项独立检查全部通过，响应与预测绝对误差不超过 1e-9",
+      "failure": "缺资料、混版、冲突与合法零响应以独立状态码区分；失败订单不影响旧版复核",
+      "verification": "python3.11 -B -m residueprism review；python3.11 -B /workspace/tools/verify_review.py",
+      "entry": "python3 -B -m residueprism review"
     }
   ],
   "complexity": {
